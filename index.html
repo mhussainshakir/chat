@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>H-H Book Center - Send Files</title>
+<meta name="theme-color" content="#0b4a3d">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+<style>
+:root{--green:#0b4a3d;--green2:#13705d;--brass:#b8902b;--bg:#eef2ef;--card:#fff;--ink:#14302a;--muted:#5d6e68;--line:#dce4df;--field:#f6f8f6;--me:#13705d;--red:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1311;--card:#15201d;--ink:#e7efeb;--muted:#9bb0a8;--line:#25352f;--field:#101a17;--me:#13705d}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit}
+.scr{display:none;height:100%;flex-direction:column}
+.scr.on{display:flex}
+.top{flex:none;display:flex;align-items:center;gap:10px;background:var(--green);color:#fff;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
+.top img{width:34px;height:34px;border-radius:9px}
+.top .t{flex:1;min-width:0}.top b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top small{opacity:.85;font-size:12px}
+.top button{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:10px;padding:7px 11px;font-weight:700;cursor:pointer}
+.gate{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:18px}
+.card{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 8px 30px rgba(0,0,0,.12)}
+.card h1{font-size:21px;color:var(--green2);margin-bottom:4px}
+@media (prefers-color-scheme:dark){.card h1{color:#6fd49a}}
+.card p{color:var(--muted);margin-bottom:14px;font-size:13.5px}
+label{display:block;font-weight:700;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
+.in{width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--field);font-size:16px}
+.in:focus{outline:none;border-color:var(--green2)}
+.btn{width:100%;margin-top:16px;padding:13px;border:0;border-radius:12px;background:var(--green2);color:#fff;font-weight:800;font-size:16px;cursor:pointer}
+.btn:disabled{opacity:.55}
+.err{color:var(--red);font-weight:700;font-size:13px;margin-top:10px;min-height:18px}
+.msgs{flex:1;min-height:0;overflow-y:auto;padding:12px;-webkit-overflow-scrolling:touch}
+.bub{max-width:84%;width:fit-content;padding:8px 11px;border-radius:15px;margin:5px 0;line-height:1.38;word-break:break-word;white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-top-left-radius:4px}
+.bub.me{margin-left:auto;background:var(--me);color:#fff;border-color:transparent;border-top-left-radius:15px;border-top-right-radius:4px}
+.bub small{display:block;opacity:.7;font-size:10.5px;margin-top:3px;text-align:right}
+.bub img{max-width:100%;border-radius:10px;display:block}
+.bub video{max-width:100%;border-radius:10px;display:block}
+.bub a{color:inherit;font-weight:700}
+.fc{display:flex;gap:8px;align-items:center;white-space:normal}
+.fc .nm{flex:1;min-width:0;overflow-wrap:anywhere;font-size:13px}
+.hint{text-align:center;color:var(--muted);font-size:12.5px;padding:18px 10px}
+.bar{flex:none;background:var(--card);border-top:1px solid var(--line);padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.stat{font-size:12.5px;font-weight:700;color:var(--muted);padding:0 4px 6px;display:none}
+.stat.on{display:block}
+.prog{height:5px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px}.prog i{display:block;height:100%;width:0;background:var(--green2)}
+.row{display:flex;gap:8px;align-items:flex-end}
+.row textarea{flex:1;resize:none;max-height:120px;padding:10px 12px;border-radius:20px;border:1.5px solid var(--line);background:var(--field);font-size:16px;line-height:1.3}
+.row textarea:focus{outline:none;border-color:var(--green2)}
+.ib{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--field);border:1.5px solid var(--line);font-size:20px;cursor:pointer;display:grid;place-items:center}
+.ib.go{background:var(--green2);color:#fff;border-color:var(--green2)}
+.ib:disabled{opacity:.5}
+.blk{background:#fdecea;color:#8a1f13;padding:10px;text-align:center;font-weight:700;font-size:13px}
+</style>
+</head>
+<body>
+
+<div class="scr on" id="sLoad"><div class="gate"><div class="card" style="text-align:center"><h1>H-H Book Center</h1><p>Loading...</p></div></div></div>
+
+<div class="scr" id="sGate">
+  <div class="gate"><div class="card">
+    <h1>H-H Book Center</h1>
+    <p>Send your files, photos and messages to us. Write your name to start.<br><span style="opacity:.85">Apna naam likh kar shuru karein.</span></p>
+    <label for="gName">Your name / School name *</label>
+    <input class="in" id="gName" maxlength="60" autocomplete="name" placeholder="e.g. Al-Noor Academy">
+    <label for="gPhone">Phone / WhatsApp (optional)</label>
+    <input class="in" id="gPhone" maxlength="30" inputmode="tel" autocomplete="tel" placeholder="03xx xxxxxxx">
+    <div class="err" id="gErr" role="alert"></div>
+    <button class="btn" id="gGo" onclick="signup()">Start</button>
+  </div></div>
+</div>
+
+<div class="scr" id="sChat">
+  <div class="top"><img src="icons/icon-192.png" alt=""><div class="t"><b>H-H Book Center</b><small id="who"></small></div><button id="inst" hidden onclick="doInstall()">⬇ Install</button></div>
+  <div class="msgs" id="msgs"></div>
+  <div class="blk" id="blk" hidden>You cannot send messages right now.</div>
+  <div class="bar" id="bar">
+    <div class="stat" id="stat"><span id="statTxt"></span><div class="prog"><i id="statBar"></i></div></div>
+    <div class="row">
+      <input type="file" id="fileIn" multiple hidden onchange="pickFiles(this)">
+      <button class="ib" id="attach" aria-label="Attach photos or files" onclick="document.getElementById('fileIn').click()">📎</button>
+      <textarea id="txt" rows="1" placeholder="Write a message..." maxlength="2000"></textarea>
+      <button class="ib go" id="send" aria-label="Send" onclick="sendText()">➤</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== settings =====
+const FIREBASE_CONFIG = { apiKey: "AIzaSyBsAmYuS2kxo7r3MB35XczP1I7lqr-8hEM", authDomain: "h-h-book-center.firebaseapp.com", databaseURL: "https://h-h-book-center-default-rtdb.asia-southeast1.firebasedatabase.app", projectId: "h-h-book-center" };
+const CLOUD = { name: 'pukij92j', preset: 'h-h book center' };   // Cloudinary (same account as the Cloud app)
+const MAX_MB = 100;                                              // bigger files are refused here (Cloudinary may refuse earlier on a free plan)
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = v => { const n = Number(v); return isFinite(n) ? n : 0; };
+const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+const okUrl = u => typeof u === 'string' && /^https:\/\/res\.cloudinary\.com\//.test(u);
+const fmtSize = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+const fmtTime = t => { if (!t) return ''; const d = new Date(t), n = new Date(), hm = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); return d.toDateString() === n.toDateString() ? hm : d.toLocaleDateString('en-GB') + ' ' + hm; };
+function show(id) { document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); }
+
+firebase.initializeApp(FIREBASE_CONFIG);
+const auth = firebase.auth(), db = firebase.database(), TS = firebase.database.ServerValue.TIMESTAMP;
+let me = null, prof = null, blocked = false, started = false, starting = false, offMsgs = null, offMeta = null, busy = false;
+try { prof = JSON.parse(ls.get('hh_send_profile') || 'null'); } catch (e) { prof = null; }
+if (prof && !prof.name) prof = null;
+
+function makeCode() { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = 'HH-'; const r = crypto.getRandomValues(new Uint8Array(4)); for (const b of r) s += a[b % a.length]; return s; }
+function errText(e) {
+  const c = (e && e.code) || '';
+  if (c === 'auth/operation-not-allowed' || c === 'auth/admin-restricted-operation') return 'Sign-in is not switched on yet. Please tell the shop.';
+  if (c === 'auth/network-request-failed') return 'No internet. Please try again.';
+  if (c === 'auth/unauthorized-domain') return 'This address is not allowed yet. Please tell the shop.';
+  return 'Something went wrong. Please try again.';
+}
+
+// ===== start =====
+auth.onAuthStateChanged(async u => {
+  me = u;
+  if (!u) {
+    if (prof) { try { await auth.signInAnonymously(); } catch (e) { $('gErr').textContent = errText(e); show('sGate'); } }
+    else show('sGate');
+    return;
+  }
+  if (prof) startChat(); else show('sGate');
+});
+async function signup() {
+  const name = $('gName').value.trim(), phone = $('gPhone').value.trim(), err = $('gErr'), btn = $('gGo');
+  err.textContent = ''; if (!name) { err.textContent = 'Please write your name.'; return; }
+  btn.disabled = true; btn.textContent = 'Please wait...';
+  try {
+    if (!auth.currentUser) await auth.signInAnonymously();
+    prof = { name: name.slice(0, 60), phone: phone.slice(0, 30), code: (prof && prof.code) || makeCode() };
+    ls.set('hh_send_profile', JSON.stringify(prof));
+    await startChat();
+  } catch (e) { err.textContent = errText(e); }
+  btn.disabled = false; btn.textContent = 'Start';
+}
+async function ensureMeta() {
+  const ref = db.ref('inbox_meta/' + me.uid), v = (await ref.once('value')).val();
+  if (!v || !v.name) { const up = { name: prof.name, code: prof.code, createdAt: TS }; if (prof.phone) up.phone = prof.phone; await ref.update(up); }
+}
+async function startChat() {
+  if (started || starting || !me) return; starting = true;
+  try { await ensureMeta(); } catch (e) { starting = false; $('gErr').textContent = 'Could not start the chat. Please try again.'; show('sGate'); return; }
+  started = true; starting = false; $('who').textContent = prof.name + ' · ID ' + prof.code; show('sChat');
+  offMeta = db.ref('inbox_meta/' + me.uid + '/blocked'); offMeta.on('value', s => { blocked = s.val() === true; $('blk').hidden = !blocked; $('bar').style.display = blocked ? 'none' : ''; });
+  const q = db.ref('inbox_msgs/' + me.uid).limitToLast(200);
+  q.on('value', render, e => { $('msgs').innerHTML = '<div class="hint">Could not load messages. Please refresh.</div>'; });
+}
+
+// ===== messages =====
+function fileHtml(f) {
+  if (!f || !okUrl(f.url)) return '';
+  const nm = esc(f.name || 'file'), sz = f.size ? ' · ' + fmtSize(num(f.size)) : '';
+  if (f.rt === 'image') {
+    const prev = f.url.replace('/image/upload/', '/image/upload/w_700,q_auto,f_auto/'), dl = f.url.replace('/image/upload/', '/image/upload/fl_attachment/');
+    return '<a href="' + esc(f.url) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + esc(prev) + '" alt="' + nm + '"></a><div class="fc" style="margin-top:6px"><span class="nm">' + nm + sz + '</span><a href="' + esc(dl) + '">⬇ HD</a></div>';
+  }
+  if (f.rt === 'video') return '<video controls preload="metadata" src="' + esc(f.url) + '"></video><div class="fc" style="margin-top:6px"><span class="nm">' + nm + sz + '</span><a href="' + esc(f.url.replace('/video/upload/', '/video/upload/fl_attachment/')) + '">⬇</a></div>';
+  return '<div class="fc"><span style="font-size:26px">📄</span><span class="nm">' + nm + sz + '</span><a href="' + esc(f.url) + '" target="_blank" rel="noopener">Open</a></div>';
+}
+function linkify(t) { return esc(t).replace(/(https?:\/\/[^\s<]+)/g, u => '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>'); }
+function render(snap) {
+  const box = $('msgs'), near = box.scrollHeight - box.scrollTop - box.clientHeight < 140, first = !box.dataset.ready, out = [];
+  snap.forEach(c => {
+    const m = c.val(); if (!m) return; const mine = m.from === 'c';
+    out.push('<div class="bub' + (mine ? ' me' : '') + '">' + fileHtml(m.file) + (m.text ? '<div>' + linkify(m.text) + '</div>' : '') + '<small>' + esc(fmtTime(m.t)) + '</small></div>');
+  });
+  box.innerHTML = out.length ? out.join('') : '<div class="hint">Write a message or press 📎 to send photos and files.<br>Message likhein ya 📎 dabakar photo / file bhejein.</div>';
+  box.dataset.ready = '1'; if (near || first) box.scrollTop = box.scrollHeight;
+}
+async function push(part, preview) {
+  const uid = me.uid, key = db.ref('inbox_msgs/' + uid).push().key, up = {};
+  up['inbox_msgs/' + uid + '/' + key] = Object.assign({ t: TS, from: 'c' }, part);
+  up['inbox_meta/' + uid + '/last'] = String(preview || part.text || '').slice(0, 150);
+  up['inbox_meta/' + uid + '/lastT'] = TS; up['inbox_meta/' + uid + '/lastFrom'] = 'c';
+  await db.ref().update(up);
+}
+async function sendText() {
+  const t = $('txt').value.trim(); if (!t || blocked || !me) return;
+  $('txt').value = ''; autoGrow();
+  try { await push({ text: t.slice(0, 2000) }); } catch (e) { $('txt').value = t; alert('Message could not be sent. Please try again.'); }
+}
+function upload(file, onp) {
+  return new Promise((res, rej) => {
+    const fd = new FormData(); fd.append('file', file); fd.append('upload_preset', CLOUD.preset);
+    const x = new XMLHttpRequest(); x.open('POST', 'https://api.cloudinary.com/v1_1/' + encodeURIComponent(CLOUD.name) + '/auto/upload');
+    x.upload.onprogress = e => { if (e.lengthComputable) onp(Math.round(e.loaded / e.total * 100)); };
+    x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch (e) {} if (x.status === 200 && j.secure_url) res(j); else rej(new Error((j.error && j.error.message) || 'Upload failed')); };
+    x.onerror = () => rej(new Error('No internet')); x.send(fd);
+  });
+}
+async function pickFiles(inp) {
+  const files = Array.from(inp.files || []); inp.value = ''; if (!files.length || busy || blocked || !me) return;
+  busy = true; $('attach').disabled = true; $('send').disabled = true; const st = $('stat'); st.classList.add('on');
+  let failed = [];
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i], label = (files.length > 1 ? '(' + (i + 1) + '/' + files.length + ') ' : '') + f.name;
+    if (f.size > MAX_MB * 1048576) { failed.push(f.name + ' is bigger than ' + MAX_MB + ' MB'); continue; }
+    $('statTxt').textContent = 'Sending ' + label + ' 0%'; $('statBar').style.width = '0%';
+    try {
+      const j = await upload(f, p => { $('statTxt').textContent = 'Sending ' + label + ' ' + p + '%'; $('statBar').style.width = p + '%'; });
+      await push({ file: { url: j.secure_url, name: String(f.name).slice(0, 200), size: f.size, type: String(f.type || 'application/octet-stream').slice(0, 120), rt: String(j.resource_type || 'raw').slice(0, 10) } }, '📎 ' + f.name);
+    } catch (e) { failed.push(f.name + ': ' + (e.message || 'failed')); }
+  }
+  st.classList.remove('on'); $('attach').disabled = false; $('send').disabled = false; busy = false;
+  if (failed.length) alert('Some files were not sent:\n\n' + failed.join('\n'));
+}
+function autoGrow() { const t = $('txt'); t.style.height = 'auto'; t.style.height = Math.min(120, t.scrollHeight) + 'px'; }
+$('txt').addEventListener('input', autoGrow);
+$('txt').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !matchMedia('(pointer:coarse)').matches) { e.preventDefault(); sendText(); } });
+$('gName').addEventListener('keydown', e => { if (e.key === 'Enter') $('gPhone').focus(); });
+$('gPhone').addEventListener('keydown', e => { if (e.key === 'Enter') signup(); });
+
+// ===== install as app =====
+let deferred = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('inst').hidden = false; });
+window.addEventListener('appinstalled', () => { $('inst').hidden = true; deferred = null; });
+function doInstall() { if (deferred) { deferred.prompt(); deferred = null; $('inst').hidden = true; } }
+if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone) { const b = $('inst'); b.hidden = false; b.textContent = '⬇ Install'; b.onclick = () => alert('To install: tap the Share button, then "Add to Home Screen".'); }
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+setTimeout(() => { if ($('sLoad').classList.contains('on')) show('sGate'); }, 6000);
+</script>
+</body>
+</html>
